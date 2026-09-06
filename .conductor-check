@@ -18,7 +18,16 @@ set +e
 "$UV" run --no-sync pytest -q -p no:cacheprovider tests
 rc=$?
 set -e
-if [ "$rc" = 5 ]; then echo "OK: ruff; no tests collected yet"; exit 0; fi
+if [ "$rc" = 5 ]; then
+  # rc 5 also fires when tests/ has real test files but collection broke (bad
+  # import, bad conftest.py) and swallowed the whole suite — only a tests/
+  # with no test files at all is a genuine "nothing to gate yet".
+  if [ -d tests ] && [ -n "$(find tests \( -name 'test_*.py' -o -name '*_test.py' \) -print -quit)" ]; then
+    echo "FAIL: pytest collected 0 tests though tests/ has test files — likely a collection error (bad import or a broken conftest.py) swallowing the suite"
+    exit 1
+  fi
+  echo "OK: ruff; no tests collected yet"; exit 0
+fi
 [ "$rc" = 0 ] || exit "$rc"
 # A task's sandbox bind-mounts /dev/null over denied dotfiles, so `git status`
 # inside one reports untracked entries the runner never sees. Drop char devices,
