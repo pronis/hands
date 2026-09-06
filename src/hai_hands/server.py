@@ -1,4 +1,4 @@
-"""The MCP server: six tools, every input one destructive, the blocklist inside.
+"""The MCP server: seven tools, every input one destructive, the blocklist inside.
 
 JSON-RPC 2.0 over one JSON object per line, which is what OpenJarvis's
 `StdioTransport` speaks. No SDK: the protocol surface used here is four methods.
@@ -7,9 +7,11 @@ JSON-RPC 2.0 over one JSON object per line, which is what OpenJarvis's
 from __future__ import annotations
 
 import base64
+import logging
+from collections.abc import Callable
 from typing import Any
 
-from hai_hands import blocklist
+from hai_hands import a11y, blocklist
 from hai_hands.taint import TAINT
 from hai_hands.x11 import BackendError, X11Backend
 
@@ -47,6 +49,17 @@ TOOLS: list[dict[str, Any]] = [
         "description": "Visible windows with their WM_CLASS, title, and whether input is refused.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
         "annotations": {"title": "List windows", **_READ_ONLY},
+    },
+    {
+        "name": "accessible_tree",
+        "description": (
+            "Controls currently on screen by role and name, with their screen "
+            "coordinates — lets a caller target a control by name instead of a pixel. "
+            "Reports plainly, and never crashes, when the accessibility bus is "
+            "unreachable or an application exposes nothing to it."
+        ),
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+        "annotations": {"title": "List accessible controls", **_READ_ONLY},
     },
     {
         "name": "pointer_move",
@@ -105,6 +118,17 @@ TOOLS: list[dict[str, Any]] = [
 
 INPUT_TOOLS = frozenset({"pointer_move", "pointer_click", "key_type", "key_press"})
 
+_logger = logging.getLogger(__name__)
+_warned_a11y_unavailable = False
+
+
+def _warn_a11y_unavailable_once(exc: Exception) -> None:
+    """Log the AT-SPI gap exactly once per process, not once per keystroke."""
+    global _warned_a11y_unavailable
+    if not _warned_a11y_unavailable:
+        _logger.warning("AT-SPI unavailable, key_type's password check is skipped: %s", exc)
+        _warned_a11y_unavailable = True
+
 
 class Refused(Exception):
     """The blocklist stopped the call before anything reached the display."""
@@ -117,8 +141,15 @@ def _text(text: str) -> dict[str, Any]:
 class HandsServer:
     """Handles MCP requests against one backend."""
 
-    def __init__(self, backend: X11Backend | None = None) -> None:
+    def __init__(
+        self,
+        backend: X11Backend | None = None,
+        accessible_tree: Callable[[], list[a11y.AccessibleNode]] | None = None,
+    ) -> None:
         self.backend = backend if backend is not None else X11Backend()
+        self._read_accessible_tree = (
+            accessible_tree if accessible_tree is not None else a11y.accessible_tree
+        )
 
     # -- blocklist -----------------------------------------------------------
 
@@ -130,6 +161,36 @@ class HandsServer:
             why = blocklist.reason(name)
             if why is not None:
                 raise Refused(f"window {window_id}: {why}")
+
+    def _refuse_if_password_focused(self) -> str | None:
+        """Refuse `key_type` when the focused control cannot be cleared of being one.
+
+        Additive, not a new hard dependency: when AT-SPI itself is
+        unavailable, there is nothing to check, so this returns a note for
+        the caller to surface instead of refusing — `key_type` falls back to
+        the WM_CLASS blocklist alone, exactly as it behaved before this
+        check existed. It fails closed only in the narrower case that AT-SPI
+        *is* available and the query into it errors or comes back ambiguous
+        (bus reachable but nothing focused, or the query itself fails) —
+        there, something is being hidden rather than simply absent, which a
+        WM_CLASS blocklist has no way to hear on its own.
+        """
+        try:
+            nodes = self._read_accessible_tree()
+        except a11y.A11yUnavailable as exc:
+            _warn_a11y_unavailable_once(exc)
+            return f"accessibility check skipped: {exc}"
+        except a11y.A11yError as exc:
+            raise Refused(f"accessibility check unavailable: {exc}") from exc
+        focused = next((node for node in nodes if node.focused), None)
+        if focused is None:
+            raise Refused(
+                "no focused control is visible to accessibility: "
+                "refusing rather than typing into a field it cannot rule out as a password entry"
+            )
+        if focused.role == a11y.PASSWORD_ROLE:
+            raise Refused(f"focused control is a password entry ({focused.name or 'unnamed'})")
+        return None
 
     def _target(self, args: dict[str, Any]) -> int:
         window = args.get("window")
@@ -176,6 +237,23 @@ class HandsServer:
             )
         return {"content": [_text("\n".join(rows) or "no visible windows")], "isError": False}
 
+    def _accessible_tree_tool(self, args: dict[str, Any]) -> dict[str, Any]:
+        try:
+            nodes = self._read_accessible_tree()
+        except a11y.A11yError as exc:
+            return {"content": [_text(f"accessibility unavailable: {exc}")], "isError": True}
+        if not nodes:
+            return {
+                "content": [_text("no accessible controls found (an application exposes nothing)")],
+                "isError": False,
+            }
+        lines = [
+            f"{node.role} name={node.name!r} at ({node.x},{node.y}) {node.width}x{node.height}"
+            + (" focused" if node.focused else "")
+            for node in nodes
+        ]
+        return {"content": [_text("\n".join(lines))], "isError": False}
+
     def _pointer_move(self, args: dict[str, Any]) -> dict[str, Any]:
         # No blocklist check: moving the cursor delivers no input to any window.
         x, y = _int(args, "x"), _int(args, "y")
@@ -203,9 +281,13 @@ class HandsServer:
         if not isinstance(text, str):
             raise ValueError("text must be a string")
         window = self._target(args)
+        skip_note = self._refuse_if_password_focused()
         self.backend.focus(window)
         self.backend.type_text(text)
-        return {"content": [_text(f"typed {len(text)} characters into {window}")], "isError": False}
+        message = f"typed {len(text)} characters into {window}"
+        if skip_note:
+            message += f" ({skip_note})"
+        return {"content": [_text(message)], "isError": False}
 
     def _key_press(self, args: dict[str, Any]) -> dict[str, Any]:
         keys = args.get("keys")
@@ -220,6 +302,7 @@ class HandsServer:
         handlers = {
             "screen_capture": self._screen_capture,
             "window_list": self._window_list,
+            "accessible_tree": self._accessible_tree_tool,
             "pointer_move": self._pointer_move,
             "pointer_click": self._pointer_click,
             "key_type": self._key_type,

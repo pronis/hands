@@ -7,6 +7,7 @@ import json
 import pytest
 from fakes import PNG, FakeBackend
 
+from hai_hands import a11y
 from hai_hands.__main__ import serve
 from hai_hands.server import INPUT_TOOLS, TOOLS, HandsServer
 from hai_hands.taint import TAINT
@@ -21,9 +22,14 @@ def backend():
     return FakeBackend(classes={ALLOWED: ("editor", "Editor"), TERMINAL: ("xterm", "XTerm")})
 
 
+def _focused_on(role: str = "text", name: str = "field") -> list[a11y.AccessibleNode]:
+    """A canned tree with one ordinary focused control — a working, non-password desktop."""
+    return [a11y.AccessibleNode(role, name, 0, 0, 10, 10, focused=True)]
+
+
 @pytest.fixture
 def server(backend):
-    return HandsServer(backend)
+    return HandsServer(backend, accessible_tree=_focused_on)
 
 
 def call(server, name, **args):
@@ -128,6 +134,100 @@ def test_window_list_marks_which_windows_are_refused(server):
     text = call(server, "window_list")["content"][0]["text"]
     assert "input=allowed" in text
     assert "input=refused" in text
+
+
+# -- accessibility -----------------------------------------------------------
+
+
+def test_accessible_tree_reports_the_controls_on_screen(backend):
+    nodes = [
+        a11y.AccessibleNode("push button", "OK", 10, 20, 80, 30),
+        a11y.AccessibleNode("text", "Search", 5, 55, 200, 24, focused=True),
+    ]
+    server = HandsServer(backend, accessible_tree=lambda: nodes)
+    result = call(server, "accessible_tree")
+    assert result["isError"] is False
+    text = result["content"][0]["text"]
+    assert "OK" in text and "Search" in text and "focused" in text
+
+
+def test_accessible_tree_reports_an_empty_toolkit_plainly_not_as_an_error(backend):
+    server = HandsServer(backend, accessible_tree=lambda: [])
+    result = call(server, "accessible_tree")
+    assert result["isError"] is False
+    assert "no accessible controls" in result["content"][0]["text"]
+
+
+def test_accessible_tree_reports_an_unreachable_bus_as_an_error(backend):
+    def broken():
+        raise a11y.A11yError("no session bus")
+
+    server = HandsServer(backend, accessible_tree=broken)
+    result = call(server, "accessible_tree")
+    assert result["isError"] is True
+    assert "no session bus" in result["content"][0]["text"]
+
+
+def test_typing_into_a_focused_password_entry_is_refused(backend):
+    nodes = [a11y.AccessibleNode(a11y.PASSWORD_ROLE, "Password", 0, 0, 10, 10, focused=True)]
+    server = HandsServer(backend, accessible_tree=lambda: nodes)
+    result = call(server, "key_type", text="hunter2", window=ALLOWED)
+    assert result["isError"] is True
+    assert "password entry" in result["content"][0]["text"]
+    assert backend.calls == []
+
+
+def test_typing_is_refused_when_the_accessibility_bus_is_unreachable(backend):
+    def broken():
+        raise a11y.A11yError("no session bus")
+
+    server = HandsServer(backend, accessible_tree=broken)
+    result = call(server, "key_type", text="hi", window=ALLOWED)
+    assert result["isError"] is True
+    assert "accessibility check unavailable" in result["content"][0]["text"]
+    assert backend.calls == []
+
+
+def test_typing_is_refused_when_nothing_is_reported_as_focused(backend):
+    server = HandsServer(backend, accessible_tree=lambda: [])
+    result = call(server, "key_type", text="hi", window=ALLOWED)
+    assert result["isError"] is True
+    assert "no focused control" in result["content"][0]["text"]
+    assert backend.calls == []
+
+
+def test_key_press_is_not_gated_by_accessibility(backend):
+    # Spec 3b scope: the password refusal wires into key_type only.
+    def broken():
+        raise a11y.A11yError("no session bus")
+
+    server = HandsServer(backend, accessible_tree=broken)
+    result = call(server, "key_press", keys="ctrl+c", window=ALLOWED)
+    assert result["isError"] is False
+
+
+def test_typing_still_works_when_at_spi_itself_is_unavailable(backend):
+    # A missing library is a gap, not a bus failure: the check is skipped, the
+    # WM_CLASS blocklist still gates the call, and the keys still land.
+    def unavailable():
+        raise a11y.A11yUnavailable("AT-SPI is not available: No module named 'gi'")
+
+    server = HandsServer(backend, accessible_tree=unavailable)
+    result = call(server, "key_type", text="hi", window=ALLOWED)
+    assert result["isError"] is False
+    assert "skipped" in result["content"][0]["text"]
+    assert backend.calls == [("focus", ALLOWED), ("type_text", "hi")]
+
+
+def test_typing_into_a_blocked_window_is_still_refused_when_at_spi_is_unavailable(backend):
+    def unavailable():
+        raise a11y.A11yUnavailable("AT-SPI is not available: No module named 'gi'")
+
+    server = HandsServer(backend, accessible_tree=unavailable)
+    result = call(server, "key_type", text="hi", window=TERMINAL)
+    assert result["isError"] is True
+    assert "terminal" in result["content"][0]["text"]
+    assert backend.calls == []
 
 
 # -- taint ------------------------------------------------------------------
