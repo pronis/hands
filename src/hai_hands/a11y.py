@@ -61,6 +61,11 @@ def _flatten(
     x, y, width, height = get_extents(node)
     out = [AccessibleNode(get_role(node), get_name(node), x, y, width, height, is_focused(node))]
     for child in get_children(node):
+        # Atspi legitimately returns None for a child index that doesn't
+        # resolve; drop just that child rather than losing the rest of the
+        # tree under a sibling that does.
+        if child is None:
+            continue
         out.extend(
             _flatten(
                 child,
@@ -93,24 +98,32 @@ def accessible_tree() -> list[AccessibleNode]:
         raise A11yUnavailable(f"AT-SPI is not available: {exc}") from exc
 
     def get_children(acc: object) -> list[object]:
+        if acc is None:
+            return []
         try:
             return [acc.get_child_at_index(i) for i in range(acc.get_child_count())]
         except GLib.Error:
             return []
 
     def get_role(acc: object) -> str:
+        if acc is None:
+            return ""
         try:
             return acc.get_role_name() or ""
         except GLib.Error:
             return ""
 
     def get_name(acc: object) -> str:
+        if acc is None:
+            return ""
         try:
             return acc.get_name() or ""
         except GLib.Error:
             return ""
 
     def get_extents(acc: object) -> tuple[int, int, int, int]:
+        if acc is None:
+            return (0, 0, 0, 0)
         try:
             component = acc.get_component_iface()
             if component is None:
@@ -121,6 +134,8 @@ def accessible_tree() -> list[AccessibleNode]:
             return (0, 0, 0, 0)
 
     def is_focused(acc: object) -> bool:
+        if acc is None:
+            return False
         try:
             return bool(acc.get_state_set().contains(Atspi.StateType.FOCUSED))
         except GLib.Error:

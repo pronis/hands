@@ -2,17 +2,14 @@
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from dataclasses import dataclass, field
 
-import pytest
-
 from hai_hands.a11y import (
     PASSWORD_ROLE,
-    A11yUnavailable,
     AccessibleNode,
     _flatten,
-    accessible_tree,
     find_node,
 )
 
@@ -69,6 +66,19 @@ def test_flatten_on_a_leaf_returns_one_node():
     ]
 
 
+def test_flatten_skips_a_child_that_does_not_resolve_and_keeps_its_siblings():
+    # Atspi legitimately returns None for a child index that doesn't
+    # resolve; one bad index must not lose the rest of the tree.
+    tree = FakeAccessible(
+        "frame",
+        "Main Window",
+        (0, 0, 800, 600),
+        children=[FakeAccessible("push button", "OK", (10, 20, 80, 30)), None],
+    )
+    nodes = _walk(tree)
+    assert [n.role for n in nodes] == ["frame", "push button"]
+
+
 def test_find_node_matches_by_role_and_name_and_returns_the_centre():
     nodes = [
         AccessibleNode("push button", "Cancel", 0, 0, 60, 20),
@@ -91,10 +101,24 @@ def test_password_role_matches_atspis_own_name_for_a_password_entry():
     assert find_node([node], role=PASSWORD_ROLE) == (5, 5)
 
 
-def test_accessible_tree_raises_unavailable_when_gi_cannot_be_imported(monkeypatch):
-    # `sys.modules[name] = None` is the documented way to force `import name`
-    # to raise ImportError, so this proves the missing-library path without
-    # depending on whether this environment happens to have `gi` installed.
-    monkeypatch.setitem(sys.modules, "gi", None)
-    with pytest.raises(A11yUnavailable):
-        accessible_tree()
+def test_accessible_tree_raises_unavailable_when_gi_cannot_be_imported():
+    # A subprocess, not `monkeypatch.setitem(sys.modules, "gi", None)`: the
+    # latter mutates process-wide import state, and pytest collects every
+    # test module before running any of them, so a module imported earlier
+    # in the run may already hold a live reference to the real `gi` this
+    # would clobber. A fresh interpreter can force `gi` unavailable with no
+    # way for that to touch this process's own import state, so a test
+    # collected later can never inherit it.
+    script = (
+        "import sys; sys.modules['gi'] = None\n"
+        "from hai_hands.a11y import A11yUnavailable, accessible_tree\n"
+        "try:\n"
+        "    accessible_tree()\n"
+        "except A11yUnavailable:\n"
+        "    print('raised')\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script], capture_output=True, text=True, timeout=10
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "raised", result.stdout + result.stderr
