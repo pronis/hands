@@ -151,7 +151,7 @@ def _gtk_app(display, dbus_session, registryd, tmp_path, which: str):  # noqa: F
     env["DBUS_SESSION_BUS_ADDRESS"] = dbus_session
     env["GTK_MODULES"] = "gail:atk-bridge"
     env["GTK_A11Y"] = "atspi"
-    proc = subprocess.Popen(["python3", str(script), which])
+    proc = subprocess.Popen(["python3", str(script), which], env=env)
     window = None
     deadline = time.time() + 20
     while time.time() < deadline and proc.poll() is None:

@@ -15,6 +15,7 @@ import time
 
 import pytest
 
+from hai_hands import a11y
 from hai_hands.server import HandsServer
 from hai_hands.x11 import X11Backend
 
@@ -71,9 +72,16 @@ def backend(display):
     return X11Backend(display=display)
 
 
+def _no_accessibility() -> list[a11y.AccessibleNode]:
+    """This module drives raw X11 only; AT-SPI here would read stray focus
+    state left over by whichever test ran before it (see test_a11y_xvfb.py),
+    not this test's own window."""
+    raise a11y.A11yUnavailable("accessibility not exercised by the X11 backend tests")
+
+
 @pytest.fixture
 def server(backend):
-    return HandsServer(backend)
+    return HandsServer(backend, accessible_tree=_no_accessibility)
 
 
 @pytest.fixture
