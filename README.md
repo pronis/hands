@@ -24,6 +24,7 @@ It speaks MCP over stdio with no SDK: `initialize`, `ping`, `tools/list`,
 | --- | --- | --- |
 | `screen_capture` | read-only | PNG of the screen, `EXTERNAL`-tainted |
 | `window_list` | read-only | visible windows, their WM_CLASS, and whether input is refused |
+| `accessible_tree` | read-only | on-screen controls by role, name, and screen coordinates, so a caller can target a control by name instead of a pixel |
 | `pointer_move` | **destructive** | move the pointer to x,y |
 | `pointer_click` | **destructive** | click, after an optional move |
 | `key_type` | **destructive** | type literal text into a window |
