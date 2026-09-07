@@ -75,8 +75,61 @@ def dbus_session(tmp_path_factory):
     proc.wait(timeout=10)
 
 
+def _bus_name_owned(dbus_session: str, name: str) -> bool:
+    check = subprocess.run(
+        [
+            "dbus-send",
+            "--session",
+            "--print-reply",
+            "--dest=org.freedesktop.DBus",
+            "/org/freedesktop/DBus",
+            "org.freedesktop.DBus.NameHasOwner",
+            f"string:{name}",
+        ],
+        env=dict(os.environ, DBUS_SESSION_BUS_ADDRESS=dbus_session),
+        capture_output=True,
+        text=True,
+    )
+    return "boolean true" in check.stdout
+
+
 @pytest.fixture(scope="module")
-def registryd(dbus_session):
+def bus_launcher(dbus_session):
+    """`at-spi2-registryd` connects to the *accessibility* bus, whose address is
+    published under the well-known name `org.a11y.Bus` on the session bus by
+    `at-spi-bus-launcher`. Without this, registryd finds no a11y bus and quits
+    silently within a second — this fixture is what registryd depends on.
+    """
+    binary = shutil.which("at-spi-bus-launcher") or "/usr/libexec/at-spi-bus-launcher"
+    if not pathlib.Path(binary).exists():
+        pytest.skip("at-spi-bus-launcher is not installed")
+    env = dict(os.environ, DBUS_SESSION_BUS_ADDRESS=dbus_session)
+    proc = subprocess.Popen(
+        [binary, "--launch-immediately"],
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    deadline = time.time() + 10
+    owned = False
+    while time.time() < deadline:
+        if proc.poll() is not None:
+            break
+        if _bus_name_owned(dbus_session, "org.a11y.Bus"):
+            owned = True
+            break
+        time.sleep(0.2)
+    if not owned:
+        proc.terminate()
+        proc.wait(timeout=10)
+        pytest.skip("at-spi-bus-launcher never published org.a11y.Bus")
+    yield
+    proc.terminate()
+    proc.wait(timeout=10)
+
+
+@pytest.fixture(scope="module")
+def registryd(dbus_session, bus_launcher):
     binary = shutil.which("at-spi2-registryd") or "/usr/libexec/at-spi2-registryd"
     if not pathlib.Path(binary).exists():
         pytest.skip("at-spi2-registryd is not installed")
