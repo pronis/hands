@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "HAI OS desktop-control hand: MCP server for screenshot and pointer/keyboard input"
 requires-python = ">=3.11"
 # python-xlib carries the pointer: Xvfb ignores xdotool's XTEST fake motion.
-dependencies = ["python-xlib>=0.33"]
+# pygobject pinned below 3.52: the 3.52 series requires girepository-2.0,
+# which Ubuntu 24.04 does not ship (only girepository-1.0, via
+# libgirepository1.0-dev) — 3.52 fails to build there.
+dependencies = ["python-xlib>=0.33", "pygobject>=3.50,<3.52"]
 
 [project.optional-dependencies]
 dev = [
