@@ -281,8 +281,12 @@ class HandsServer:
         if not isinstance(text, str):
             raise ValueError("text must be a string")
         window = self._target(args)
-        skip_note = self._refuse_if_password_focused()
+        # AT-SPI only reports a control FOCUSED while its own window holds
+        # real input focus (ATK's has-focus, not is-focus), so the guard has
+        # nothing to read until the target window is actually focused — a
+        # refusal here still leaves focus moved to it.
         self.backend.focus(window)
+        skip_note = self._refuse_if_password_focused()
         self.backend.type_text(text)
         message = f"typed {len(text)} characters into {window}"
         if skip_note:

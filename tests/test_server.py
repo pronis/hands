@@ -174,7 +174,10 @@ def test_typing_into_a_focused_password_entry_is_refused(backend):
     result = call(server, "key_type", text="hunter2", window=ALLOWED)
     assert result["isError"] is True
     assert "password entry" in result["content"][0]["text"]
-    assert backend.calls == []
+    # AT-SPI only reports FOCUSED for a window that holds real input focus,
+    # so the guard must focus the window before it can read it — a refusal
+    # still leaves focus moved, but no text is ever typed.
+    assert backend.calls == [("focus", ALLOWED)]
 
 
 def test_typing_is_refused_when_the_accessibility_bus_is_unreachable(backend):
@@ -185,7 +188,7 @@ def test_typing_is_refused_when_the_accessibility_bus_is_unreachable(backend):
     result = call(server, "key_type", text="hi", window=ALLOWED)
     assert result["isError"] is True
     assert "accessibility check unavailable" in result["content"][0]["text"]
-    assert backend.calls == []
+    assert backend.calls == [("focus", ALLOWED)]
 
 
 def test_typing_is_refused_when_nothing_is_reported_as_focused(backend):
@@ -193,7 +196,7 @@ def test_typing_is_refused_when_nothing_is_reported_as_focused(backend):
     result = call(server, "key_type", text="hi", window=ALLOWED)
     assert result["isError"] is True
     assert "no focused control" in result["content"][0]["text"]
-    assert backend.calls == []
+    assert backend.calls == [("focus", ALLOWED)]
 
 
 def test_key_press_is_not_gated_by_accessibility(backend):
