@@ -191,12 +191,24 @@ def test_typing_is_refused_when_the_accessibility_bus_is_unreachable(backend):
     assert backend.calls == [("focus", ALLOWED)]
 
 
-def test_typing_is_refused_when_nothing_is_reported_as_focused(backend):
+def test_typing_proceeds_when_nothing_is_reported_as_focused(backend):
+    # A terminal, and most apps that never expose an accessibility tree, look
+    # exactly like "nothing focused" while accessibility is on — that is not
+    # evidence of a hidden password field, so the WM_CLASS blocklist is the
+    # floor here, not a refusal.
     server = HandsServer(backend, accessible_tree=lambda: [])
     result = call(server, "key_type", text="hi", window=ALLOWED)
+    assert result["isError"] is False
+    assert "password check skipped" in result["content"][0]["text"]
+    assert backend.calls == [("focus", ALLOWED), ("type_text", "hi")]
+
+
+def test_typing_into_a_blocked_window_is_still_refused_when_nothing_is_focused(backend):
+    server = HandsServer(backend, accessible_tree=lambda: [])
+    result = call(server, "key_type", text="hi", window=TERMINAL)
     assert result["isError"] is True
-    assert "no focused control" in result["content"][0]["text"]
-    assert backend.calls == [("focus", ALLOWED)]
+    assert "terminal" in result["content"][0]["text"]
+    assert backend.calls == []
 
 
 def test_key_press_is_not_gated_by_accessibility(backend):

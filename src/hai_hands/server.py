@@ -163,17 +163,22 @@ class HandsServer:
                 raise Refused(f"window {window_id}: {why}")
 
     def _refuse_if_password_focused(self) -> str | None:
-        """Refuse `key_type` when the focused control cannot be cleared of being one.
+        """Refuse `key_type` only on a positively identified password field.
 
         Additive, not a new hard dependency: when AT-SPI itself is
         unavailable, there is nothing to check, so this returns a note for
         the caller to surface instead of refusing — `key_type` falls back to
         the WM_CLASS blocklist alone, exactly as it behaved before this
-        check existed. It fails closed only in the narrower case that AT-SPI
-        *is* available and the query into it errors or comes back ambiguous
-        (bus reachable but nothing focused, or the query itself fails) —
-        there, something is being hidden rather than simply absent, which a
-        WM_CLASS blocklist has no way to hear on its own.
+        check existed. The same applies when AT-SPI is reachable but reports
+        no focused control at all: a terminal, and most apps that never
+        exposed an accessibility tree, look exactly like that case while
+        accessibility is on, so it is not evidence of a hidden password
+        field either — it is also a note, and the blocklist is still the
+        floor underneath it. It fails closed only when the query into
+        AT-SPI itself errors (bus reachable, query failed) — there,
+        something is going wrong rather than simply absent, which a
+        WM_CLASS blocklist has no way to hear on its own — or when the
+        focused control is positively identified as a password entry.
         """
         try:
             nodes = self._read_accessible_tree()
@@ -184,9 +189,9 @@ class HandsServer:
             raise Refused(f"accessibility check unavailable: {exc}") from exc
         focused = next((node for node in nodes if node.focused), None)
         if focused is None:
-            raise Refused(
-                "no focused control is visible to accessibility: "
-                "refusing rather than typing into a field it cannot rule out as a password entry"
+            return (
+                "accessibility reports no focused control: "
+                "password check skipped, WM_CLASS blocklist applies"
             )
         if focused.role == a11y.PASSWORD_ROLE:
             raise Refused(f"focused control is a password entry ({focused.name or 'unnamed'})")
