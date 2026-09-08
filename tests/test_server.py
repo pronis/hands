@@ -168,24 +168,32 @@ def test_accessible_tree_reports_an_unreachable_bus_as_an_error(backend):
     assert "no session bus" in result["content"][0]["text"]
 
 
-def test_typing_into_a_focused_password_entry_is_refused(backend):
+# Both key tools deliver keystrokes into the focused control, so both are
+# gated by the same guard: typing a password and pasting one with ctrl+v land
+# in the same field.
+KEY_TOOLS = [("key_type", {"text": "hunter2"}), ("key_press", {"keys": "ctrl+v"})]
+
+
+@pytest.mark.parametrize(("tool", "args"), KEY_TOOLS)
+def test_key_input_into_a_focused_password_entry_is_refused(backend, tool, args):
     nodes = [a11y.AccessibleNode(a11y.PASSWORD_ROLE, "Password", 0, 0, 10, 10, focused=True)]
     server = HandsServer(backend, accessible_tree=lambda: nodes)
-    result = call(server, "key_type", text="hunter2", window=ALLOWED)
+    result = call(server, tool, window=ALLOWED, **args)
     assert result["isError"] is True
     assert "password entry" in result["content"][0]["text"]
     # AT-SPI only reports FOCUSED for a window that holds real input focus,
     # so the guard must focus the window before it can read it — a refusal
-    # still leaves focus moved, but no text is ever typed.
+    # still leaves focus moved, but nothing is ever delivered.
     assert backend.calls == [("focus", ALLOWED)]
 
 
-def test_typing_is_refused_when_the_accessibility_bus_is_unreachable(backend):
+@pytest.mark.parametrize(("tool", "args"), KEY_TOOLS)
+def test_key_input_is_refused_when_the_accessibility_bus_is_unreachable(backend, tool, args):
     def broken():
         raise a11y.A11yError("no session bus")
 
     server = HandsServer(backend, accessible_tree=broken)
-    result = call(server, "key_type", text="hi", window=ALLOWED)
+    result = call(server, tool, window=ALLOWED, **args)
     assert result["isError"] is True
     assert "accessibility check unavailable" in result["content"][0]["text"]
     assert backend.calls == [("focus", ALLOWED)]
@@ -211,14 +219,17 @@ def test_typing_into_a_blocked_window_is_still_refused_when_nothing_is_focused(b
     assert backend.calls == []
 
 
-def test_key_press_is_not_gated_by_accessibility(backend):
-    # Spec 3b scope: the password refusal wires into key_type only.
-    def broken():
-        raise a11y.A11yError("no session bus")
+@pytest.mark.parametrize(("tool", "args"), KEY_TOOLS)
+def test_key_input_still_works_when_at_spi_itself_is_unavailable(backend, tool, args):
+    # A missing library is a gap, not a bus failure: the check is skipped and
+    # the keys still land, on both key tools.
+    def unavailable():
+        raise a11y.A11yUnavailable("AT-SPI is not available: No module named 'gi'")
 
-    server = HandsServer(backend, accessible_tree=broken)
-    result = call(server, "key_press", keys="ctrl+c", window=ALLOWED)
+    server = HandsServer(backend, accessible_tree=unavailable)
+    result = call(server, tool, window=ALLOWED, **args)
     assert result["isError"] is False
+    assert "skipped" in result["content"][0]["text"]
 
 
 def test_typing_still_works_when_at_spi_itself_is_unavailable(backend):

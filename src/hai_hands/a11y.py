@@ -2,7 +2,7 @@
 
 X11 gives coordinates and a WM_CLASS; AT-SPI gives names and roles, which is
 what lets a caller target a control instead of guessing a pixel, and what
-lets `key_type` tell a password entry from an ordinary one — a distinction
+lets the key tools tell a password entry from an ordinary one — a distinction
 `window_class()` cannot make, because the class is the same for the whole
 window a field sits in.
 

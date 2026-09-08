@@ -104,7 +104,7 @@ TOOLS: list[dict[str, Any]] = [
         "name": "key_press",
         "description": (
             "Press keystrokes in xdotool syntax, space separated (e.g. 'ctrl+s Return'). "
-            "Refused for blocked classes."
+            "Refused for blocked classes, and when the focused control is a password entry."
         ),
         "inputSchema": {
             "type": "object",
@@ -126,7 +126,7 @@ def _warn_a11y_unavailable_once(exc: Exception) -> None:
     """Log the AT-SPI gap exactly once per process, not once per keystroke."""
     global _warned_a11y_unavailable
     if not _warned_a11y_unavailable:
-        _logger.warning("AT-SPI unavailable, key_type's password check is skipped: %s", exc)
+        _logger.warning("AT-SPI unavailable, the password check is skipped: %s", exc)
         _warned_a11y_unavailable = True
 
 
@@ -163,12 +163,12 @@ class HandsServer:
                 raise Refused(f"window {window_id}: {why}")
 
     def _refuse_if_password_focused(self) -> str | None:
-        """Refuse `key_type` only on a positively identified password field.
+        """Refuse key input only on a positively identified password field.
 
         Additive, not a new hard dependency: when AT-SPI itself is
         unavailable, there is nothing to check, so this returns a note for
-        the caller to surface instead of refusing — `key_type` falls back to
-        the WM_CLASS blocklist alone, exactly as it behaved before this
+        the caller to surface instead of refusing — the key tools fall back
+        to the WM_CLASS blocklist alone, exactly as they behaved before this
         check existed. The same applies when AT-SPI is reachable but reports
         no focused control at all: a terminal, and most apps that never
         exposed an accessibility tree, look exactly like that case while
@@ -196,6 +196,21 @@ class HandsServer:
         if focused.role == a11y.PASSWORD_ROLE:
             raise Refused(f"focused control is a password entry ({focused.name or 'unnamed'})")
         return None
+
+    def _focus_guarded(self, args: dict[str, Any]) -> tuple[int, str | None]:
+        """Resolve the target window, focus it, then read the password guard.
+
+        That order is the guard, not an implementation detail: AT-SPI only
+        reports a control FOCUSED while its own window holds real input focus
+        (ATK's has-focus, not is-focus), so reading the tree first inspects
+        the window the call is about to leave, not the one it is about to
+        deliver into. A refusal therefore still leaves focus moved to the
+        target. Every tool that delivers keystrokes goes through here, so the
+        ordering cannot drift back apart per tool.
+        """
+        window = self._target(args)
+        self.backend.focus(window)
+        return window, self._refuse_if_password_focused()
 
     def _target(self, args: dict[str, Any]) -> int:
         window = args.get("window")
@@ -274,6 +289,13 @@ class HandsServer:
             self.backend.move_pointer(_int(args, "x"), _int(args, "y"))
         # A click lands in the window under the pointer, so that is the window
         # the blocklist has to be asked about — not the focused one.
+        # ponytail: blocklist only. The password guard reads the FOCUSED
+        # control, and a click's target is the window under the pointer —
+        # reading focus before it would inspect the window being left, the
+        # exact ordering fault fixed in 6686520. Button 2 pastes PRIMARY, so
+        # this leaves one text-into-a-field path on class alone; closing it
+        # needs a coordinate check (a11y extents vs pointer_location), a
+        # second mechanism, not this one.
         under = self.backend.window_under_pointer()
         if under is None:
             raise Refused("no window under the pointer to click")
@@ -285,13 +307,7 @@ class HandsServer:
         text = args.get("text")
         if not isinstance(text, str):
             raise ValueError("text must be a string")
-        window = self._target(args)
-        # AT-SPI only reports a control FOCUSED while its own window holds
-        # real input focus (ATK's has-focus, not is-focus), so the guard has
-        # nothing to read until the target window is actually focused — a
-        # refusal here still leaves focus moved to it.
-        self.backend.focus(window)
-        skip_note = self._refuse_if_password_focused()
+        window, skip_note = self._focus_guarded(args)
         self.backend.type_text(text)
         message = f"typed {len(text)} characters into {window}"
         if skip_note:
@@ -302,10 +318,12 @@ class HandsServer:
         keys = args.get("keys")
         if not isinstance(keys, str):
             raise ValueError("keys must be a string")
-        window = self._target(args)
-        self.backend.focus(window)
+        window, skip_note = self._focus_guarded(args)
         self.backend.press_keys(keys)
-        return {"content": [_text(f"pressed {keys} in window {window}")], "isError": False}
+        message = f"pressed {keys} in window {window}"
+        if skip_note:
+            message += f" ({skip_note})"
+        return {"content": [_text(message)], "isError": False}
 
     def call_tool(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
         handlers = {

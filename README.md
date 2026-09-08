@@ -48,6 +48,14 @@ refused too. A click is judged by the window under the pointer, not the focused
 one, because that is where the click lands. `pointer_move` alone is not gated:
 moving the cursor delivers no input to any window.
 
+On top of the class blocklist, both keyboard tools — `key_type` and `key_press`,
+so typing a password and pasting one are treated alike — focus the target window
+and then ask the accessibility tree what holds focus there. A password entry is
+refused; a query into AT-SPI that errors is refused too. AT-SPI simply not being
+installed, or reporting no focused control at all (a terminal, and every
+application that never exposed an accessibility tree, looks like that), is a gap
+rather than evidence, so the call proceeds and says the check was skipped.
+
 A refusal comes back as a normal tool result with `isError: true` and the reason,
 so a caller learns it was refused rather than that something broke.
 
