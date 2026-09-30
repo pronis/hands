@@ -9,11 +9,11 @@ from __future__ import annotations
 import base64
 import logging
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Protocol
 
 from hai_hands import a11y, blocklist
 from hai_hands.taint import TAINT
-from hai_hands.x11 import BackendError, X11Backend
+from hai_hands.x11 import BackendError, Window, X11Backend
 
 PROTOCOL_VERSION = "2025-06-18"
 SERVER_NAME = "hai-hands"
@@ -31,7 +31,7 @@ _DESTRUCTIVE = {"readOnlyHint": False, "destructiveHint": True, "idempotentHint"
 
 _WINDOW_ARG = {
     "type": "integer",
-    "description": "X window id to act on; omitted means the focused window.",
+    "description": "Window id (from window_list) to act on; omitted means the focused window.",
 }
 
 TOOLS: list[dict[str, Any]] = [
@@ -130,6 +130,22 @@ def _warn_a11y_unavailable_once(exc: Exception) -> None:
         _warned_a11y_unavailable = True
 
 
+class Backend(Protocol):
+    """What the server needs of a display: `X11Backend` and `WaylandBackend` both fit."""
+
+    def window_class(self, window_id: int) -> tuple[str, ...]: ...
+    def window_title(self, window_id: int) -> str: ...
+    def active_window(self) -> int: ...
+    def window_under_pointer(self) -> int | None: ...
+    def list_windows(self) -> list[Window]: ...
+    def screenshot(self) -> bytes: ...
+    def focus(self, window_id: int) -> None: ...
+    def move_pointer(self, x: int, y: int) -> None: ...
+    def click(self, button: int, x: int | None = None, y: int | None = None) -> None: ...
+    def type_text(self, text: str) -> None: ...
+    def press_keys(self, keys: str) -> None: ...
+
+
 class Refused(Exception):
     """The blocklist stopped the call before anything reached the display."""
 
@@ -143,7 +159,7 @@ class HandsServer:
 
     def __init__(
         self,
-        backend: X11Backend | None = None,
+        backend: Backend | None = None,
         accessible_tree: Callable[[], list[a11y.AccessibleNode]] | None = None,
     ) -> None:
         self.backend = backend if backend is not None else X11Backend()

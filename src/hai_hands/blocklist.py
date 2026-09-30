@@ -7,7 +7,7 @@ before a single event reaches the display.
 
 from __future__ import annotations
 
-# Exact WM_CLASS values (lowercased), by why they are blocked.
+# Exact window classes (lowercased WM_CLASS on X11, app ids on Wayland), by why they are blocked.
 _TERMINALS = frozenset(
     {
         "xterm",
@@ -20,6 +20,10 @@ _TERMINALS = frozenset(
         "org.gnome.console",
         "kgx",
         "konsole",
+        "org.kde.konsole",
+        "org.kde.yakuake",
+        "com.gexperts.tilix",
+        "com.raggesilver.blackbox",
         "qterminal",
         "xfce4-terminal",
         "mate-terminal",
@@ -58,6 +62,7 @@ _PASSWORD_MANAGERS = frozenset(
         "bitwarden",
         "enpass",
         "seahorse",
+        "org.gnome.seahorse.application",
         "keeper",
         "dashlane",
         "buttercup",
@@ -75,6 +80,8 @@ _SECURE_INPUT = frozenset(
         "xsecurelock",
         "i3lock",
         "swaylock",
+        "kscreenlocker_greet",
+        "org.kde.kscreenlocker_greet",
         "gnome-screensaver",
         "xscreensaver",
         "systemd-ask-password",
@@ -92,6 +99,8 @@ _MARKERS: tuple[str, ...] = (
     "keepass",
     "bitwarden",
     "1password",
+    "proton.pass",
+    "kwallet",
     "protonpass",
     "lastpass",
     "polkit",

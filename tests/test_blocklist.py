@@ -21,6 +21,17 @@ from hai_hands import blocklist
         "polkit-gnome-authentication-agent-1",
         "x11-ssh-askpass",
         "i3lock",
+        # Wayland app ids as KWin reports them
+        "org.kde.konsole",
+        "org.kde.yakuake",
+        "org.keepassxc.KeePassXC",
+        "com.bitwarden.desktop",
+        "me.proton.pass.electron",
+        "org.kde.kwalletmanager",
+        "kwalletd6",
+        "org.gnome.seahorse.Application",
+        "org.kde.polkit-kde-authentication-agent-1",
+        "kscreenlocker_greet",
     ],
 )
 def test_blocked_classes_are_refused(wm_class):
@@ -28,7 +39,10 @@ def test_blocked_classes_are_refused(wm_class):
     assert blocklist.reason(wm_class)
 
 
-@pytest.mark.parametrize("wm_class", ["Firefox", "libreoffice-writer", "Gimp", "code", "XClock"])
+@pytest.mark.parametrize(
+    "wm_class",
+    ["Firefox", "libreoffice-writer", "Gimp", "code", "XClock", "brave-browser", "org.kde.dolphin"],
+)
 def test_ordinary_applications_are_controllable(wm_class):
     assert not blocklist.is_blocked(wm_class)
     assert blocklist.reason(wm_class) is None
