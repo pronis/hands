@@ -223,6 +223,15 @@ def test_move_scales_to_the_whole_screen(backend, devices):
     assert abs(vx - 32768) < 70 and abs(vy - 32768) < 70
 
 
+def test_move_takes_screenshot_pixels_on_a_scaled_screen(backend, world, devices):
+    logical = world.snapshot()
+    world.snapshot = lambda: {**logical, "scale": 1.875}
+    backend.snapshot = world.snapshot
+    backend.move_pointer(937, 468)  # centre of the 1875x938 screenshot of a 1000x500 screen
+    (_, _, vx), (_, _, vy) = devices[1].events
+    assert abs(vx - 32768) < 70 and abs(vy - 32768) < 70
+
+
 def test_move_clamps_to_the_screen(backend, devices):
     backend.move_pointer(-50, 99999)
     (_, _, vx), (_, _, vy) = devices[1].events

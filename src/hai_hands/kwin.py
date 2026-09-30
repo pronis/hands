@@ -31,6 +31,7 @@ var out = {
   active: workspace.activeWindow ? String(workspace.activeWindow.internalId) : null,
   cursor: [workspace.cursorPos.x, workspace.cursorPos.y],
   screen: [workspace.virtualScreenSize.width, workspace.virtualScreenSize.height],
+  scale: workspace.screens.length ? workspace.screens[0].devicePixelRatio : 1,
   windows: workspace.stackingOrder.filter(function (w) { return !w.minimized; }).map(
     function (w) {
       return {

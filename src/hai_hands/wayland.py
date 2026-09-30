@@ -156,7 +156,10 @@ class WaylandBackend:
         # ponytail: absolute device mapped over KWin's whole virtual screen, the
         # way a VM tablet is; unverified on a multi-monitor layout with unequal
         # scales. Upgrade: read the outputs and bind the device to one.
-        width, height = self.snapshot()["screen"]
+        # Callers read x and y off a screenshot, which is in device pixels; KWin's
+        # screen size is logical, so bring it to the screenshot's space first.
+        snap = self.snapshot()
+        width, height = (round(side * snap.get("scale", 1)) for side in snap["screen"])
         x, y = min(max(x, 0), width - 1), min(max(y, 0), height - 1)
         scale = uinput.ABS_MAX + 1
         self._pointer_dev().emit(

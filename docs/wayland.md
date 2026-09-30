@@ -45,9 +45,11 @@ Backend choice is made at startup: `--backend x11|wayland`, else
 
 - **KWin only.** GNOME and wlroots compositors have no equivalent scripting
   hook wired here; on them the window calls fail and every tool refuses.
-- **Coordinates are KWin logical pixels**; a screenshot is at physical
-  resolution. With a fractional scale (1.875 measured) they differ by that
-  factor. `pointer_move` takes logical pixels.
+- **Coordinates are screenshot pixels.** KWin counts in logical pixels and a
+  screenshot is at device resolution (1536x960 against 2880x1800 measured, a
+  scale of 1.875), so `pointer_move` and `pointer_click` scale KWin's screen by
+  the first output's scale. Coordinates from `accessible_tree` are not checked
+  against this on Wayland.
 - **Text**: only characters on the active layout (up to the AltGr+Shift level,
   AltGr taken as Right Alt) can be typed; anything else is refused before the
   first key. Dead keys are not composed. Marked `# ponytail:` in the code.
