@@ -1,6 +1,6 @@
 # hai-hands
 
-HAI OS desktop-control hand: a small MCP server exposing screenshot + pointer/keyboard input (xdotool on X11; ydotool documented for Wayland), every input tool marked destructive for the approval gate, with a window-class blocklist enforced inside the server — terminals, password managers, and secure input are never controllable. Contract: Spec 3b in the vault's `HAI OS Fabric Specs.md`. Verified under Xvfb only; never drives the real display in tests.
+HAI OS desktop-control hand: a small MCP server exposing screenshot + pointer/keyboard input (xdotool on X11; KWin scripting, spectacle and uinput on KDE Wayland), every input tool marked destructive for the approval gate, with a window-class blocklist enforced inside the server — terminals, password managers, and secure input are never controllable. Contract: Spec 3b in the vault's `HAI OS Fabric Specs.md`. Verified under Xvfb and, for the Wayland input path, against the kernel's uinput with the device grabbed; never drives the real display in tests.
 
 Part of HAI OS — OpenJarvis (fork: EvolveJarvis) is the core; this is a sidecar. Build-week rules: `hai-os/RULES.md`.
 
@@ -8,8 +8,12 @@ Part of HAI OS — OpenJarvis (fork: EvolveJarvis) is the core; this is a sideca
 
 ```
 uv run hai-hands              # JSON-RPC over stdin/stdout, one object per line
-uv run hai-hands --display :1 # drive a display other than $DISPLAY
+uv run hai-hands --display :1 # drive an X display other than $DISPLAY
+uv run hai-hands --backend wayland   # force a backend (or HAI_HANDS_BACKEND)
 ```
+
+The backend follows the session (`XDG_SESSION_TYPE`); X11 is the default when
+nothing says Wayland. Set-up for Wayland is in `docs/wayland.md`.
 
 It speaks MCP over stdio with no SDK: `initialize`, `ping`, `tools/list`,
 `tools/call`. As an MCP server entry:
@@ -23,7 +27,7 @@ It speaks MCP over stdio with no SDK: `initialize`, `ping`, `tools/list`,
 | tool | annotation | what it does |
 | --- | --- | --- |
 | `screen_capture` | read-only | PNG of the screen, `EXTERNAL`-tainted |
-| `window_list` | read-only | visible windows, their WM_CLASS, and whether input is refused |
+| `window_list` | read-only | visible windows, their WM_CLASS (app id on Wayland), and whether input is refused |
 | `accessible_tree` | read-only | on-screen controls by role, name, and screen coordinates, so a caller can target a control by name instead of a pixel |
 | `pointer_move` | **destructive** | move the pointer to x,y |
 | `pointer_click` | **destructive** | click, after an optional move |
@@ -33,10 +37,20 @@ It speaks MCP over stdio with no SDK: `initialize`, `ping`, `tools/list`,
 Every input tool carries `destructiveHint: true`, which is what OpenJarvis's MCP
 client turns into `requires_confirmation` — the approval gate stops on each one.
 
-Buttons and keys go through `xdotool` (XTEST). The pointer does not: Xvfb ignores
-XTEST fake motion, so `pointer_move` warps with the core X `XWarpPointer` request
-via python-xlib, which moves the cursor on a headless server and on a real
-desktop alike. `pointer_click` warps, then clicks.
+## Backends
+
+**X11** (`x11.py`): buttons and keys go through `xdotool` (XTEST), windows through
+`xdotool`/`xprop`, the screen through ImageMagick `import`. The pointer does not:
+Xvfb ignores XTEST fake motion, so `pointer_move` warps with the core X
+`XWarpPointer` request via python-xlib, which moves the cursor on a headless
+server and on a real desktop alike. `pointer_click` warps, then clicks.
+
+**KDE Wayland** (`wayland.py`): windows and their app ids come from a KWin
+script over D-Bus, the screen from `spectacle -b -n`, keys and pointer from
+kernel uinput, with text and keystrokes resolved through the active keyboard
+layout. The owner must be in the `input` group once. Details, limits and what is
+not yet verified live: `docs/wayland.md`. Window ids are integers on both
+backends (KWin's UUIDs are mapped to them per process).
 
 ## What it refuses
 
@@ -74,4 +88,7 @@ an allowed class. `tests/test_x11_backend.py` pins the argv and output parsing
 against stub X tools, so the suite still says something where no X server can
 start. The real display is never touched.
 
-Wayland: `docs/wayland.md` — documented, not built.
+`tests/test_wayland_backend.py` drives the Wayland backend against a canned KWin
+and recording devices; `tests/test_uinput_kernel.py` creates real uinput devices,
+grabs each one's event node before emitting so nothing reaches the compositor,
+and reads the events back (skips when `/dev/uinput` is not writable).

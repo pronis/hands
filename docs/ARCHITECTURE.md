@@ -45,10 +45,11 @@ turns into `requires_confirmation` — the approval gate stops on each one.
 | `src/hai_hands/server.py` | the MCP server: seven tools, every input one destructive, the blocklist inside |
 | `src/hai_hands/__main__.py` | stdio entrypoint, one JSON-RPC object per line |
 | `src/hai_hands/x11.py` | the X11 hand — xdotool for keys/buttons, core X for the pointer, ImageMagick for capture |
+| `src/hai_hands/wayland.py` | the KDE Wayland hand — KWin script for windows, spectacle for capture, uinput for input (`kwin.py`, `uinput.py`, `xkb.py` are its parts) |
 | `src/hai_hands/a11y.py` | the accessibility hand: AT-SPI over D-Bus, read-only |
 | `src/hai_hands/blocklist.py` | window classes this hand never controls |
 | `src/hai_hands/taint.py` | the taint stamped on anything read off the screen |
-| `docs/wayland.md` | what Wayland would need, and why it is not done |
+| `docs/wayland.md` | the Wayland backend: mechanisms, set-up, limits |
 
 ## Gate
 
@@ -63,11 +64,12 @@ dirty-tree check. Closes with `OK: ruff pytest`. Display-touching tests run unde
   Fails closed, so the failure mode is a refusal, not a leak.
 - `destructiveHint` no longer mapping to `requires_confirmation` in the fork's
   MCP client: every input tool would then run without an approval stop.
-- A Wayland session: XTEST and `XWarpPointer` both stop working, and the
-  documented path needs sudo (`docs/wayland.md`).
-- `xdotool`, python-xlib or ImageMagick missing from the environment.
+- A Wayland session on the X11 backend: XTEST and `XWarpPointer` stop working
+  (the backend follows the session, so this needs an explicit override).
+- On Wayland: the owner missing from the `input` group, or a compositor other
+  than KWin (`docs/wayland.md`).
+- `xdotool`, python-xlib or ImageMagick missing from the environment (X11).
 
 ## Decisions
 
-`BATCH.md` — the batch reports. `docs/wayland.md` — the Wayland call, still open
-because it needs sudo.
+`BATCH.md` — the batch reports. `docs/wayland.md` — the Wayland backend.

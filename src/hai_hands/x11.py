@@ -1,7 +1,7 @@
 """The X11 hand: xdotool for keys and buttons, core X for the pointer, ImageMagick
 for the screen.
 
-Wayland is the documented path, not this one — see `docs/wayland.md`. Nothing
+The Wayland path is `wayland.py` — see `docs/wayland.md`. Nothing
 here touches a display it was not given: the display name is passed in, and the
 tests pass an Xvfb.
 """
