@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from hai_hands import kwin, uinput, xkb
-from hai_hands.x11 import _KEYSPEC_RE, BackendError, Window
+from hai_hands.x11 import _KEYSPEC_RE, BackendError, Window, require_live
 
 _BUTTONS = {1: uinput.BTN_LEFT, 2: uinput.BTN_MIDDLE, 3: uinput.BTN_RIGHT}
 _WHEEL = {4: 1, 5: -1}
@@ -46,6 +46,9 @@ class WaylandBackend:
     _keymaps: dict[tuple[str, str], xkb.Keymap] = field(default_factory=dict, repr=False)
     _keyboard: uinput.UInputDevice | None = field(default=None, repr=False)
     _pointer: uinput.UInputDevice | None = field(default=None, repr=False)
+
+    def __post_init__(self) -> None:
+        require_live()
 
     # -- reading the session -------------------------------------------------
 

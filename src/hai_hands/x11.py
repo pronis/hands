@@ -27,6 +27,16 @@ class BackendError(RuntimeError):
     """The display refused the operation, or the tool is not installed."""
 
 
+def require_live() -> None:
+    """Refuse to build a backend unless the process was started as the server.
+
+    A backend moves the owner's real pointer and keyboard; an import, a probe or
+    a stray test must not be able to construct one. Read per call, not at import.
+    """
+    if os.environ.get("HAI_HANDS_LIVE") != "1":
+        raise BackendError("refusing to drive the desktop: HAI_HANDS_LIVE=1 is not set")
+
+
 @dataclass(frozen=True)
 class Window:
     """A window as the hand sees it: an id, its classes, its title."""
@@ -48,6 +58,9 @@ class X11Backend:
     timeout: float = 10.0
     type_delay_ms: int = 12
     capture_argv: tuple[str, ...] = field(default=("import", "-window", "root", "png:-"))
+
+    def __post_init__(self) -> None:
+        require_live()
 
     def _env(self) -> dict[str, str]:
         env = dict(os.environ)

@@ -71,6 +71,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     override = args.backend or ("x11" if args.display else None)
+    # This is the one process meant to drive the desktop; see x11.require_live.
+    os.environ["HAI_HANDS_LIVE"] = "1"
     backend: Backend
     if session_backend(os.environ, override) == "wayland":
         backend = WaylandBackend()

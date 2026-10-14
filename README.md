@@ -15,6 +15,12 @@ uv run hai-hands --backend wayland   # force a backend (or HAI_HANDS_BACKEND)
 The backend follows the session (`XDG_SESSION_TYPE`); X11 is the default when
 nothing says Wayland. Set-up for Wayland is in `docs/wayland.md`.
 
+`HAI_HANDS_LIVE=1` is the opt-in to drive the real desktop: constructing either
+backend raises without it. `hai-hands` itself sets it for its own process when
+started as the server, so the MCP registration needs no change; an import, a
+probe or a test that builds a backend does not get it and cannot move the
+owner's pointer or keyboard by accident.
+
 It speaks MCP over stdio with no SDK: `initialize`, `ping`, `tools/list`,
 `tools/call`. As an MCP server entry:
 
