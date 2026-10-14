@@ -57,3 +57,27 @@ def test_reason_names_why_not_just_that():
     assert "terminal" in blocklist.reason("xterm")
     assert "password manager" in blocklist.reason("KeePassXC")
     assert "secure input" in blocklist.reason("x11-ssh-askpass")
+
+
+# -- KRunner and Plasma's shell run whatever is typed into them ------------
+
+
+def test_krunner_and_plasmashell_are_refused_on_both_backends():
+    from hai_hands.server import HandsServer, Refused
+    from hai_hands.wayland import WaylandBackend
+    from hai_hands.x11 import X11Backend
+
+    cases = [("krunner", "org.kde.krunner"), ("plasmashell", "org.kde.plasmashell")]
+    for resource_class, app_id in cases:
+        # Wayland: KWin reports resourceClass and desktopFileName
+        raw = {"id": "{u}", "resourceClass": resource_class, "desktopFile": app_id,
+               "title": "t", "x": 0, "y": 0, "width": 1, "height": 1}  # fmt: skip
+        snap = {"active": "{u}", "cursor": [0, 0], "screen": [1, 1], "windows": [raw]}
+        wayland = WaylandBackend(snapshot=lambda snap=snap: snap)
+        wid = wayland.list_windows()[0].id
+        # X11: xprop prints WM_CLASS as (instance, class)
+        x11 = X11Backend(display=":99")
+        x11._run = lambda argv, binary=False, c=resource_class: f'WM_CLASS(STRING) = "{c}", "{c}"\n'  # type: ignore[method-assign]
+        for backend, window in ((wayland, wid), (x11, 1)):
+            with pytest.raises(Refused):
+                HandsServer(backend)._refuse_if_blocked(window)

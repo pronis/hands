@@ -91,6 +91,12 @@ _SECURE_INPUT = frozenset(
     }
 )
 
+# Run whatever is typed into them: KRunner is a command prompt, and plasmashell
+# draws the panels and the desktop widgets, which can launch commands too.
+_COMMAND_LAUNCHERS = frozenset(
+    {"krunner", "org.kde.krunner", "plasmashell", "org.kde.plasmashell"}
+)
+
 # Substrings that mark a class blocked whatever it is bundled as: a password
 # prompt renames itself far more often than it stops being a password prompt.
 _MARKERS: tuple[str, ...] = (
@@ -109,7 +115,7 @@ _MARKERS: tuple[str, ...] = (
     "authentication-agent",
 )
 
-BLOCKED_CLASSES = _TERMINALS | _PASSWORD_MANAGERS | _SECURE_INPUT
+BLOCKED_CLASSES = _TERMINALS | _PASSWORD_MANAGERS | _SECURE_INPUT | _COMMAND_LAUNCHERS
 
 
 def reason(wm_class: str | None) -> str | None:
@@ -127,6 +133,8 @@ def reason(wm_class: str | None) -> str | None:
         return f"{wm_class!r} is a password manager"
     if name in _SECURE_INPUT:
         return f"{wm_class!r} takes secure input"
+    if name in _COMMAND_LAUNCHERS:
+        return f"{wm_class!r} runs commands typed into it"
     for marker in _MARKERS:
         if marker in name:
             return f"{wm_class!r} matches the blocked marker {marker!r}"
