@@ -148,6 +148,10 @@ def _gtk_app(display, dbus_session, registryd, tmp_path, which: str):  # noqa: F
     script.write_text(GTK_APP)
     env = dict(os.environ)
     env["DISPLAY"] = display
+    # GTK prefers Wayland and, with WAYLAND_DISPLAY unset, libwayland falls back
+    # to wayland-0: the owner's desktop. Pin it to the Xvfb.
+    env["GDK_BACKEND"] = "x11"
+    env.pop("WAYLAND_DISPLAY", None)
     env["DBUS_SESSION_BUS_ADDRESS"] = dbus_session
     env["GTK_MODULES"] = "gail:atk-bridge"
     env["GTK_A11Y"] = "atspi"
