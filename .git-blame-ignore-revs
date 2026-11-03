@@ -1,0 +1,3 @@
+# Formatting-only commits, skipped by git blame (git config blame.ignoreRevsFile .git-blame-ignore-revs).
+# prettier: Markdown prose unwrapped
+bb8ad4e04d140a8515736bbd6859311445f79564
