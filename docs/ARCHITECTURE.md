@@ -2,31 +2,25 @@
 
 ## What it owns
 
-Spec 3b: the hand on the desktop. A small MCP server exposing seven tools —
-three read-only, four that deliver real input — with the refusal list inside the
-server rather than in the caller.
+Spec 3b: the hand on the desktop. A small MCP server exposing seven tools — three read-only, four that deliver real input — with the refusal list inside the server rather than in the caller.
 
-Callers do their own work: the approval gate is OpenJarvis's, driven by the
-`destructiveHint` this server sets. A caller never bypasses the blocklist,
-because the blocklist runs before any event reaches the display.
+Callers do their own work: the approval gate is OpenJarvis's, driven by the `destructiveHint` this server sets. A caller never bypasses the blocklist, because the blocklist runs before any event reaches the display.
 
 ## Contract
 
 - Spec: Spec 3b (desktop control), MCP over stdio — one JSON-RPC object per line.
 - Port: none. stdio.
-- Auth: none of its own; the transport is the process boundary. The approval gate
-  is the control.
+- Auth: none of its own; the transport is the process boundary. The approval gate is the control.
 
 ## How it enters OpenJarvis
 
 An MCP server entry, stdio:
 
 ```json
-{"command": "uv", "args": ["run", "--directory", "<repo>", "hai-hands"]}
+{ "command": "uv", "args": ["run", "--directory", "<repo>", "hai-hands"] }
 ```
 
-Every input tool carries `destructiveHint: true`, which OpenJarvis's MCP client
-turns into `requires_confirmation` — the approval gate stops on each one.
+Every input tool carries `destructiveHint: true`, which OpenJarvis's MCP client turns into `requires_confirmation` — the approval gate stops on each one.
 
 ## Seams
 
@@ -53,21 +47,14 @@ turns into `requires_confirmation` — the approval gate stops on each one.
 
 ## Gate
 
-`./.conductor-check` — `uv sync --locked`, `ruff check .`, `pytest tests`, then a
-dirty-tree check. Closes with `OK: ruff pytest`. Display-touching tests run under
-`xvfb-run`; four skip without it. The real display is never touched.
+`./.conductor-check` — `uv sync --locked`, `ruff check .`, `pytest tests`, then a dirty-tree check. Closes with `OK: ruff pytest`. Display-touching tests run under `xvfb-run`; four skip without it. The real display is never touched.
 
 ## What breaks it
 
-- A window class reaching the desktop that `blocklist.py` does not name —
-  terminals, password managers, polkit agents, pinentry, askpass, lock screens.
-  Fails closed, so the failure mode is a refusal, not a leak.
-- `destructiveHint` no longer mapping to `requires_confirmation` in the fork's
-  MCP client: every input tool would then run without an approval stop.
-- A Wayland session on the X11 backend: XTEST and `XWarpPointer` stop working
-  (the backend follows the session, so this needs an explicit override).
-- On Wayland: the owner missing from the `input` group, or a compositor other
-  than KWin (`docs/wayland.md`).
+- A window class reaching the desktop that `blocklist.py` does not name — terminals, password managers, polkit agents, pinentry, askpass, lock screens. Fails closed, so the failure mode is a refusal, not a leak.
+- `destructiveHint` no longer mapping to `requires_confirmation` in the fork's MCP client: every input tool would then run without an approval stop.
+- A Wayland session on the X11 backend: XTEST and `XWarpPointer` stop working (the backend follows the session, so this needs an explicit override).
+- On Wayland: the owner missing from the `input` group, or a compositor other than KWin (`docs/wayland.md`).
 - `xdotool`, python-xlib or ImageMagick missing from the environment (X11).
 
 ## Decisions
