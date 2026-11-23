@@ -1,0 +1,10 @@
+id = "hands"
+core_api = 1
+name = "Desktop control"
+description = "An MCP server that lets an agent take screenshots and drive the pointer and keyboard, with every input gated by approval and a window blocklist."
+slots = ["hands"]
+tier = "supported"
+provides = ["desktop-control"]
+
+[install]
+script = "scripts/addon-install.sh"
