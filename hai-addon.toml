@@ -5,6 +5,7 @@ description = "An MCP server that lets an agent take screenshots and drive the p
 slots = ["hands"]
 tier = "supported"
 image = "docs/marketplace-card.png"
+docs = "docs/hands.md"
 provides = ["desktop-control"]
 
 [install]
