@@ -4,6 +4,7 @@ name = "Desktop control"
 description = "An MCP server that lets an agent take screenshots and drive the pointer and keyboard, with every input gated by approval and a window blocklist."
 slots = ["hands"]
 tier = "supported"
+image = "docs/marketplace-card.png"
 provides = ["desktop-control"]
 
 [install]
