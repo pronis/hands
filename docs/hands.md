@@ -6,7 +6,7 @@ Desktop control lets your assistant look at your screen and use your mouse and k
 
 Switching it on gives the assistant seven tools. Three only look: one takes a screenshot, one lists the visible windows, and one lists the on-screen controls (buttons, fields, menus) with their names and positions. Four act: move the pointer, click, type text, and press key combinations such as ctrl+s.
 
-Every tool that acts is marked as needing your approval, so HAI OS stops and asks you before each pointer move, click or keystroke. Looking is not gated.
+Every tool that acts is marked as needing your approval, so Pronis stops and asks you before each pointer move, click or keystroke. Looking is not gated.
 
 ## Using it
 
