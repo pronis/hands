@@ -2,8 +2,8 @@
 
 import pytest
 
-from hai_hands.wayland import WaylandBackend
-from hai_hands.x11 import BackendError, X11Backend
+from pronis_hands.wayland import WaylandBackend
+from pronis_hands.x11 import BackendError, X11Backend
 
 
 @pytest.mark.parametrize("build", [WaylandBackend, X11Backend])

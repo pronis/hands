@@ -2,7 +2,7 @@
 
 import pytest
 
-from hai_hands.__main__ import session_backend
+from pronis_hands.__main__ import session_backend
 
 
 @pytest.mark.parametrize(

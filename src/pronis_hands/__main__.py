@@ -9,9 +9,9 @@ import sys
 from collections.abc import Mapping
 from typing import IO
 
-from hai_hands.server import PARSE_ERROR, Backend, HandsServer, _error
-from hai_hands.wayland import WaylandBackend
-from hai_hands.x11 import X11Backend
+from pronis_hands.server import PARSE_ERROR, Backend, HandsServer, _error
+from pronis_hands.wayland import WaylandBackend
+from pronis_hands.x11 import X11Backend
 
 BACKENDS = ("x11", "wayland")
 

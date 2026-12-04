@@ -18,7 +18,7 @@ Supporting commits from before this batch, still load-bearing: `7af6521` (the `.
 - The repo gate, `./.conductor-check`: `57 passed, 4 skipped`, closing line `OK: ruff pytest`.
 - `tests/test_x11_backend.py` — 17 passed. This is the argv-and-parsing contract against stub X tools, including that two pointer moves share one X connection and never close it (the bug H1 was restored to fix).
 - `tests/test_blocklist.py` — 22 passed. `tests/test_server.py` — 18 passed.
-- Every input tool is destructive, read off the real stdio wire from a `python -m hai_hands` subprocess: `tools/list` returns `destructiveHint=True, readOnlyHint=False` for `pointer_move`, `pointer_click`, `key_type` and `key_press`, and `destructiveHint=False, readOnlyHint=True` for `screen_capture` and `window_list`.
+- Every input tool is destructive, read off the real stdio wire from a `python -m pronis_hands` subprocess: `tools/list` returns `destructiveHint=True, readOnlyHint=False` for `pointer_move`, `pointer_click`, `key_type` and `key_press`, and `destructiveHint=False, readOnlyHint=True` for `screen_capture` and `window_list`.
 - The blocklist refuses a blocked class and sends nothing: against a window labelled `xterm`, `key_type`, `key_press` and `pointer_click` each come back `isError=True` with `refused: window 7: 'xterm' is a terminal`, and the backend recorded zero calls. The same `key_type` against an allowed class goes through as `focus` then `type_text`.
 
 ### What stays unverified, and why

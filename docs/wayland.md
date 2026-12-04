@@ -1,6 +1,6 @@
 # Wayland (KDE Plasma)
 
-`WaylandBackend` (`src/hai_hands/wayland.py`) drives a KDE Plasma Wayland session. A Wayland client cannot see or synthesize input into another client's surface, so each capability goes through something the session already trusts.
+`WaylandBackend` (`src/pronis_hands/wayland.py`) drives a KDE Plasma Wayland session. A Wayland client cannot see or synthesize input into another client's surface, so each capability goes through something the session already trusts.
 
 | capability | mechanism | why |
 | --- | --- | --- |

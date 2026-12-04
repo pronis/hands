@@ -7,10 +7,10 @@ import json
 import pytest
 from fakes import PNG, FakeBackend
 
-from hai_hands import a11y
-from hai_hands.__main__ import serve
-from hai_hands.server import INPUT_TOOLS, TOOLS, HandsServer
-from hai_hands.taint import TAINT
+from pronis_hands import a11y
+from pronis_hands.__main__ import serve
+from pronis_hands.server import INPUT_TOOLS, TOOLS, HandsServer
+from pronis_hands.taint import TAINT
 
 ALLOWED = 1001
 TERMINAL = 2002

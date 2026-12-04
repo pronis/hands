@@ -2,7 +2,7 @@
 
 import pytest
 
-from hai_hands import blocklist
+from pronis_hands import blocklist
 
 
 @pytest.mark.parametrize(
@@ -63,9 +63,9 @@ def test_reason_names_why_not_just_that():
 
 
 def test_krunner_and_plasmashell_are_refused_on_both_backends():
-    from hai_hands.server import HandsServer, Refused
-    from hai_hands.wayland import WaylandBackend
-    from hai_hands.x11 import X11Backend
+    from pronis_hands.server import HandsServer, Refused
+    from pronis_hands.wayland import WaylandBackend
+    from pronis_hands.x11 import X11Backend
 
     cases = [("krunner", "org.kde.krunner"), ("plasmashell", "org.kde.plasmashell")]
     for resource_class, app_id in cases:
