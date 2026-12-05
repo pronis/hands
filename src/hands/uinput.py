@@ -13,7 +13,7 @@ import os
 import struct
 import time
 
-from pronis_hands.x11 import BackendError
+from hands.x11 import BackendError
 
 EV_SYN, EV_KEY, EV_REL, EV_ABS = 0x00, 0x01, 0x02, 0x03
 REL_WHEEL = 0x08

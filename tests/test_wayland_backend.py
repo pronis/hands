@@ -4,10 +4,10 @@ import ctypes.util
 
 import pytest
 
-from pronis_hands import a11y, kwin, uinput
-from pronis_hands.server import HandsServer
-from pronis_hands.wayland import WaylandBackend
-from pronis_hands.x11 import BackendError
+from hands import a11y, kwin, uinput
+from hands.server import HandsServer
+from hands.wayland import WaylandBackend
+from hands.x11 import BackendError
 
 pytestmark = pytest.mark.skipif(
     ctypes.util.find_library("xkbcommon") is None, reason="libxkbcommon not installed"

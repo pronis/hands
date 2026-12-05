@@ -18,8 +18,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from pronis_hands import kwin, uinput, xkb
-from pronis_hands.x11 import _KEYSPEC_RE, BackendError, Window, require_live
+from hands import kwin, uinput, xkb
+from hands.x11 import _KEYSPEC_RE, BackendError, Window, require_live
 
 _BUTTONS = {1: uinput.BTN_LEFT, 2: uinput.BTN_MIDDLE, 3: uinput.BTN_RIGHT}
 _WHEEL = {4: 1, 5: -1}

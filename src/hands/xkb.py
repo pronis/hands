@@ -12,7 +12,7 @@ import ctypes
 import ctypes.util
 from dataclasses import dataclass
 
-from pronis_hands.x11 import BackendError
+from hands.x11 import BackendError
 
 # evdev codes for the modifiers a level can need, and for the spec's modifier words.
 KEY_LEFTCTRL, KEY_LEFTSHIFT, KEY_LEFTALT, KEY_RIGHTALT, KEY_LEFTMETA = 29, 42, 56, 100, 125

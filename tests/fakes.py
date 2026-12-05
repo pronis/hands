@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from pronis_hands.x11 import BackendError, Window
+from hands.x11 import BackendError, Window
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"fake"
 

@@ -15,9 +15,9 @@ import time
 
 import pytest
 
-from pronis_hands import a11y
-from pronis_hands.server import HandsServer
-from pronis_hands.x11 import X11Backend
+from hands import a11y
+from hands.server import HandsServer
+from hands.x11 import X11Backend
 
 WIDTH, HEIGHT = 1024, 768
 PAD_CLASS = "HaiHandsPad"  # not a blocked class; the same window starts out as XTerm

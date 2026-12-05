@@ -1,4 +1,4 @@
-"""`hai_hands` still imports, as an alias of `pronis_hands` (rename plan R2, removed in R7)."""
+"""`hai_hands` still imports, as an alias of `hands` (rename plan R2, removed in R7)."""
 
 import subprocess
 import sys
@@ -8,10 +8,10 @@ import warnings
 warnings.simplefilter("error")
 from unittest import mock
 import hai_hands.server as old
-import pronis_hands.server as new
-assert old is new and new.__spec__.name == "pronis_hands.server", new.__spec__
-import hai_hands, pronis_hands
-assert hai_hands is pronis_hands
+import hands.server as new
+assert old is new and new.__spec__.name == "hands.server", new.__spec__
+import hai_hands, hands
+assert hai_hands is hands
 with mock.patch("hai_hands.server._error", lambda *a: "patched"):
     assert new._error() == "patched"
 print("ok")
@@ -33,6 +33,6 @@ def test_import_emits_no_warning():
 
 
 def test_python_m_old_name_runs_like_the_new():
-    old, new = _run("-m", "hai_hands", "--help"), _run("-m", "pronis_hands", "--help")
+    old, new = _run("-m", "hai_hands", "--help"), _run("-m", "hands", "--help")
     assert old.returncode == new.returncode == 0, (old.stderr, new.stderr)
-    assert old.stdout.replace("hai_hands", "pronis_hands") == new.stdout
+    assert old.stdout.replace("hai_hands", "hands") == new.stdout
