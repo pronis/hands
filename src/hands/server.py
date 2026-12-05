@@ -11,9 +11,9 @@ import logging
 from collections.abc import Callable
 from typing import Any, Protocol
 
-from hai_hands import a11y, blocklist
-from hai_hands.taint import TAINT
-from hai_hands.x11 import BackendError, Window, X11Backend
+from hands import a11y, blocklist
+from hands.taint import TAINT
+from hands.x11 import BackendError, Window, X11Backend
 
 PROTOCOL_VERSION = "2025-06-18"
 SERVER_NAME = "hai-hands"

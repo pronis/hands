@@ -6,7 +6,7 @@ import subprocess
 import sys
 from dataclasses import dataclass, field
 
-from hai_hands.a11y import (
+from hands.a11y import (
     PASSWORD_ROLE,
     AccessibleNode,
     _flatten,
@@ -111,7 +111,7 @@ def test_accessible_tree_raises_unavailable_when_gi_cannot_be_imported():
     # collected later can never inherit it.
     script = (
         "import sys; sys.modules['gi'] = None\n"
-        "from hai_hands.a11y import A11yUnavailable, accessible_tree\n"
+        "from hands.a11y import A11yUnavailable, accessible_tree\n"
         "try:\n"
         "    accessible_tree()\n"
         "except A11yUnavailable:\n"

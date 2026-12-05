@@ -4,10 +4,10 @@ import ctypes.util
 
 import pytest
 
-from hai_hands import a11y, kwin, uinput
-from hai_hands.server import HandsServer
-from hai_hands.wayland import WaylandBackend
-from hai_hands.x11 import BackendError
+from hands import a11y, kwin, uinput
+from hands.server import HandsServer
+from hands.wayland import WaylandBackend
+from hands.x11 import BackendError
 
 pytestmark = pytest.mark.skipif(
     ctypes.util.find_library("xkbcommon") is None, reason="libxkbcommon not installed"

@@ -15,7 +15,7 @@ import re
 import tempfile
 from typing import Any
 
-from hai_hands.x11 import BackendError
+from hands.x11 import BackendError
 
 _UUID_RE = re.compile(r"^\{[0-9a-f-]{36}\}$")
 _CALLBACK = "org.hai.Hands"
