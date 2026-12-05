@@ -2,6 +2,9 @@
 
 import subprocess
 import sys
+from pathlib import Path
+
+import hands
 
 CHECK = """
 import warnings
@@ -36,3 +39,10 @@ def test_python_m_old_name_runs_like_the_new():
     old, new = _run("-m", "hai_hands", "--help"), _run("-m", "hands", "--help")
     assert old.returncode == new.returncode == 0, (old.stderr, new.stderr)
     assert old.stdout.replace("hai_hands", "hands") == new.stdout
+
+
+def test_plain_name_is_this_repos_package():
+    # Not a namespace package or a same-named folder on sys.path (the composition root has one).
+    src = Path(__file__).resolve().parents[1] / "src"
+    assert hands.__file__ is not None
+    assert Path(hands.__file__).resolve().parent == (src / "hands").resolve()
