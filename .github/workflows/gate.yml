@@ -29,6 +29,6 @@ jobs:
       - name: Build the composition
         run: .github/ci/compose.sh
       - name: Install what only these tests need
-        run: sudo apt-get install -y -qq libcairo2-dev libgirepository1.0-dev gir1.2-atspi-2.0 >/dev/null
+        run: sudo apt-get install -y -qq libcairo2-dev libgirepository1.0-dev gir1.2-atspi-2.0 gir1.2-gtk-3.0 at-spi2-core xvfb xdotool >/dev/null
       - name: Run the gate
         run: PYTEST_ADDOPTS=-rfEs hands/.conductor-check
