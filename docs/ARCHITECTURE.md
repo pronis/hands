@@ -36,13 +36,13 @@ Every input tool carries `destructiveHint: true`, which OpenJarvis's MCP client 
 
 | path | what it is |
 | --- | --- |
-| `src/hai_hands/server.py` | the MCP server: seven tools, every input one destructive, the blocklist inside |
-| `src/hai_hands/__main__.py` | stdio entrypoint, one JSON-RPC object per line |
-| `src/hai_hands/x11.py` | the X11 hand — xdotool for keys/buttons, core X for the pointer, ImageMagick for capture |
-| `src/hai_hands/wayland.py` | the KDE Wayland hand — KWin script for windows, spectacle for capture, uinput for input (`kwin.py`, `uinput.py`, `xkb.py` are its parts) |
-| `src/hai_hands/a11y.py` | the accessibility hand: AT-SPI over D-Bus, read-only |
-| `src/hai_hands/blocklist.py` | window classes this hand never controls |
-| `src/hai_hands/taint.py` | the taint stamped on anything read off the screen |
+| `src/hands/server.py` | the MCP server: seven tools, every input one destructive, the blocklist inside |
+| `src/hands/__main__.py` | stdio entrypoint, one JSON-RPC object per line |
+| `src/hands/x11.py` | the X11 hand — xdotool for keys/buttons, core X for the pointer, ImageMagick for capture |
+| `src/hands/wayland.py` | the KDE Wayland hand — KWin script for windows, spectacle for capture, uinput for input (`kwin.py`, `uinput.py`, `xkb.py` are its parts) |
+| `src/hands/a11y.py` | the accessibility hand: AT-SPI over D-Bus, read-only |
+| `src/hands/blocklist.py` | window classes this hand never controls |
+| `src/hands/taint.py` | the taint stamped on anything read off the screen |
 | `docs/wayland.md` | the Wayland backend: mechanisms, set-up, limits |
 
 ## Gate
