@@ -2,7 +2,7 @@
 
 Pronis desktop-control hand: a small MCP server exposing screenshot + pointer/keyboard input (xdotool on X11; KWin scripting, spectacle and uinput on KDE Wayland), every input tool marked destructive for the approval gate, with a window-class blocklist enforced inside the server — terminals, password managers, and secure input are never controllable. Contract: Spec 3b in the vault's `HAI OS Fabric Specs.md`. Verified under Xvfb and, for the Wayland input path, against the kernel's uinput with the device grabbed; never drives the real display in tests.
 
-Part of Pronis — OpenJarvis (fork: EvolveJarvis) is the core; this is a sidecar. Build-week rules: `hai-os/RULES.md`.
+Part of Pronis — OpenJarvis (fork: EvolveJarvis) is the core; this is a sidecar. Build-week rules: `pronis/RULES.md`.
 
 ## Run it
 
