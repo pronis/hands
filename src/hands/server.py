@@ -16,7 +16,7 @@ from hands.taint import TAINT
 from hands.x11 import BackendError, Window, X11Backend
 
 PROTOCOL_VERSION = "2025-06-18"
-SERVER_NAME = "hai-hands"
+SERVER_NAME = "pronis-hands"
 SERVER_VERSION = "0.1.0"
 
 PARSE_ERROR = -32700
