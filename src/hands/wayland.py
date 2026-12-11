@@ -113,7 +113,7 @@ class WaylandBackend:
         `-b -n` shows no window or notification, and `-o` keeps the image off the
         clipboard.
         """
-        with tempfile.TemporaryDirectory(prefix="hai-hands-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="pronis-hands-") as tmp:
             out = Path(tmp) / "shot.png"
             try:
                 proc = subprocess.run(  # noqa: S603 - fixed argv

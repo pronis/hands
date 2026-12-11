@@ -1,4 +1,4 @@
-# hai-hands — ARCHITECTURE
+# pronis-hands — ARCHITECTURE
 
 ## What it owns
 
@@ -17,7 +17,7 @@ Callers do their own work: the approval gate is OpenJarvis's, driven by the `des
 An MCP server entry, stdio:
 
 ```json
-{ "command": "uv", "args": ["run", "--directory", "<repo>", "hai-hands"] }
+{ "command": "uv", "args": ["run", "--directory", "<repo>", "pronis-hands"] }
 ```
 
 Every input tool carries `destructiveHint: true`, which OpenJarvis's MCP client turns into `requires_confirmation` — the approval gate stops on each one.

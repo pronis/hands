@@ -111,13 +111,13 @@ class UInputDevice:
 
 
 def keyboard(*, settle: float = 0.3) -> UInputDevice:
-    return UInputDevice("hai-hands keyboard", keys=range(1, _KEY_LAST + 1), settle=settle)
+    return UInputDevice("pronis-hands keyboard", keys=range(1, _KEY_LAST + 1), settle=settle)
 
 
 def pointer(*, settle: float = 0.3) -> UInputDevice:
     """An absolute pointer, like a VM's tablet: the compositor maps 0..ABS_MAX to the screen."""
     return UInputDevice(
-        "hai-hands pointer",
+        "pronis-hands pointer",
         keys=(BTN_LEFT, BTN_RIGHT, BTN_MIDDLE),
         rel=(REL_WHEEL,),
         abs_axes=(ABS_X, ABS_Y),
