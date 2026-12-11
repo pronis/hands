@@ -41,7 +41,7 @@ def _write(stdout: IO[str], payload: dict) -> None:
 
 
 def session_backend(env: Mapping[str, str], override: str | None = None) -> str:
-    """Which backend to drive: the override (flag, then HAI_HANDS_BACKEND), else the session.
+    """Which backend to drive: the override (flag, then PRONIS_HANDS_BACKEND), else the session.
 
     X11 stays the default when nothing says Wayland.
     """
@@ -67,12 +67,12 @@ def main(argv: list[str] | None = None) -> int:
         "--backend",
         choices=BACKENDS,
         default=None,
-        help="display backend (default: $HAI_HANDS_BACKEND, else the session type)",
+        help="display backend (default: $PRONIS_HANDS_BACKEND, else the session type)",
     )
     args = parser.parse_args(argv)
     override = args.backend or ("x11" if args.display else None)
     # This is the one process meant to drive the desktop; see x11.require_live.
-    os.environ["HAI_HANDS_LIVE"] = "1"
+    os.environ["PRONIS_HANDS_LIVE"] = "1"
     backend: Backend
     if session_backend(os.environ, override) == "wayland":
         backend = WaylandBackend()

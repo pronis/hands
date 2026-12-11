@@ -9,7 +9,7 @@
 | pointer and keys | kernel uinput written from the standard library (`uinput.py`): a virtual keyboard and a virtual absolute pointer | works below the compositor, needs no package and no root |
 | key and text mapping | libxkbcommon through `ctypes` (`xkb.py`), built from the layout KDE reports over `org.kde.keyboard` | uinput sends physical keys; on a Belgian azerty layout `a` is the key a US board calls `q` |
 
-Backend choice is made at startup: `--backend x11|wayland`, else `HAI_HANDS_BACKEND`, else `XDG_SESSION_TYPE`, else `wayland` when only `WAYLAND_DISPLAY` is set, else `x11`. `--display` implies X11.
+Backend choice is made at startup: `--backend x11|wayland`, else `PRONIS_HANDS_BACKEND`, else `XDG_SESSION_TYPE`, else `wayland` when only `WAYLAND_DISPLAY` is set, else `x11`. `--display` implies X11.
 
 ## What still holds
 
