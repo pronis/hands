@@ -2,19 +2,19 @@
 
 Pronis desktop-control hand: a small MCP server exposing screenshot + pointer/keyboard input (xdotool on X11; KWin scripting, spectacle and uinput on KDE Wayland), every input tool marked destructive for the approval gate, with a window-class blocklist enforced inside the server — terminals, password managers, and secure input are never controllable. Contract: Spec 3b in the vault's `HAI OS Fabric Specs.md`. Verified under Xvfb and, for the Wayland input path, against the kernel's uinput with the device grabbed; never drives the real display in tests.
 
-Part of Pronis — OpenJarvis (fork: EvolveJarvis) is the core; this is a sidecar. Build-week rules: `pronis/RULES.md`.
+Part of Pronis — OpenJarvis (fork: engine) is the core; this is a sidecar. Build-week rules: `pronis/RULES.md`.
 
 ## Run it
 
 ```
 uv run hai-hands              # JSON-RPC over stdin/stdout, one object per line
 uv run hai-hands --display :1 # drive an X display other than $DISPLAY
-uv run hai-hands --backend wayland   # force a backend (or HAI_HANDS_BACKEND)
+uv run hai-hands --backend wayland   # force a backend (or PRONIS_HANDS_BACKEND)
 ```
 
 The backend follows the session (`XDG_SESSION_TYPE`); X11 is the default when nothing says Wayland. Set-up for Wayland is in `docs/wayland.md`.
 
-`HAI_HANDS_LIVE=1` is the opt-in to drive the real desktop: constructing either backend raises without it. `hai-hands` itself sets it for its own process when started as the server, so the MCP registration needs no change; an import, a probe or a test that builds a backend does not get it and cannot move the owner's pointer or keyboard by accident.
+`PRONIS_HANDS_LIVE=1` is the opt-in to drive the real desktop: constructing either backend raises without it. `hai-hands` itself sets it for its own process when started as the server, so the MCP registration needs no change; an import, a probe or a test that builds a backend does not get it and cannot move the owner's pointer or keyboard by accident.
 
 It speaks MCP over stdio with no SDK: `initialize`, `ping`, `tools/list`, `tools/call`. As an MCP server entry:
 

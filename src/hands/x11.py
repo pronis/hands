@@ -34,7 +34,7 @@ def require_live() -> None:
     a stray test must not be able to construct one. Read per call, not at import.
     """
     if os.environ.get("PRONIS_HANDS_LIVE", os.environ.get("HAI_HANDS_LIVE")) != "1":
-        raise BackendError("refusing to drive the desktop: HAI_HANDS_LIVE=1 is not set")
+        raise BackendError("refusing to drive the desktop: PRONIS_HANDS_LIVE=1 is not set")
 
 
 @dataclass(frozen=True)
