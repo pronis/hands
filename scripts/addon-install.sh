@@ -8,7 +8,7 @@
 set -eu
 missing=""
 if command -v pkg-config >/dev/null 2>&1; then
-  for mod in cairo gobject-introspection-1.0; do
+  for mod in cairo cairo-gobject gobject-introspection-1.0; do
     pkg-config --exists "$mod" 2>/dev/null || missing="$missing $mod"
   done
 else
@@ -17,8 +17,10 @@ fi
 if [ -n "$missing" ]; then
   echo "missing build dependencies for pygobject (hai-hands):$missing" >&2
   echo "   These are system packages, so this is the one step that needs an admin:" >&2
-  echo "     sudo apt install libcairo2-dev libgirepository1.0-dev pkg-config python3-dev" >&2
-  echo "   (or your distribution's equivalent). Then re-run the installer, or turn Desktop control off in the marketplace." >&2
+  echo "   Fedora:       sudo dnf install cairo-gobject-devel gobject-introspection-devel pkgconf-pkg-config python3-devel" >&2
+  echo "   Debian/Ubuntu: sudo apt install libcairo2-dev libgirepository1.0-dev pkg-config python3-dev" >&2
+  echo "   Arch:         sudo pacman -S --needed cairo gobject-introspection pkgconf python" >&2
+  echo "   Then re-run the installer, or turn Desktop control off in the marketplace." >&2
   exit 1
 fi
 cd "$(dirname "$0")/.."
