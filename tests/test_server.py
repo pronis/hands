@@ -273,7 +273,7 @@ def test_screenshots_are_external_tainted(server):
 
 def test_initialize_reports_tool_capability(server):
     result = server.handle({"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {}})
-    assert result["result"]["serverInfo"]["name"] == "hai-hands"
+    assert result["result"]["serverInfo"]["name"] == "pronis-hands"
     assert "tools" in result["result"]["capabilities"]
 
 

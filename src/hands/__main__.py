@@ -45,7 +45,7 @@ def session_backend(env: Mapping[str, str], override: str | None = None) -> str:
 
     X11 stays the default when nothing says Wayland.
     """
-    name = override or env.get("PRONIS_HANDS_BACKEND", env.get("HAI_HANDS_BACKEND"))
+    name = override or env.get("PRONIS_HANDS_BACKEND")
     if name:
         if name not in BACKENDS:
             raise ValueError(f"backend must be one of {BACKENDS}, not {name!r}")
@@ -57,7 +57,7 @@ def session_backend(env: Mapping[str, str], override: str | None = None) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="hai-hands", description=__doc__)
+    parser = argparse.ArgumentParser(prog="pronis-hands", description=__doc__)
     parser.add_argument(
         "--display",
         default=None,

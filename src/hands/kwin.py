@@ -18,7 +18,7 @@ from typing import Any
 from hands.x11 import BackendError
 
 _UUID_RE = re.compile(r"^\{[0-9a-f-]{36}\}$")
-_CALLBACK = "org.hai.Hands"
+_CALLBACK = "org.pronis.Hands"
 _PATH = "/hands"
 _XML = (
     f'<node><interface name="{_CALLBACK}"><method name="result">'
@@ -100,8 +100,8 @@ def run_script(body: str, timeout: float = 5.0) -> dict[str, Any]:
         f"{body}\ncallDBus({json.dumps(bus.get_unique_name())}, {json.dumps(_PATH)}, "
         f'{json.dumps(_CALLBACK)}, "result", JSON.stringify(out));\n'
     )
-    fd, path = tempfile.mkstemp(suffix=".js", prefix="hai-hands-")
-    plugin = f"hai-hands-{os.getpid()}"
+    fd, path = tempfile.mkstemp(suffix=".js", prefix="pronis-hands-")
+    plugin = f"pronis-hands-{os.getpid()}"
     scripting = ("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting")
     try:
         with os.fdopen(fd, "w") as fh:
