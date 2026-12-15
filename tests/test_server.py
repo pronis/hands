@@ -7,10 +7,10 @@ import json
 import pytest
 from fakes import PNG, FakeBackend
 
-from hai_hands import a11y
-from hai_hands.__main__ import serve
-from hai_hands.server import INPUT_TOOLS, TOOLS, HandsServer
-from hai_hands.taint import TAINT
+from hands import a11y
+from hands.__main__ import serve
+from hands.server import INPUT_TOOLS, TOOLS, HandsServer
+from hands.taint import TAINT
 
 ALLOWED = 1001
 TERMINAL = 2002
@@ -273,7 +273,7 @@ def test_screenshots_are_external_tainted(server):
 
 def test_initialize_reports_tool_capability(server):
     result = server.handle({"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {}})
-    assert result["result"]["serverInfo"]["name"] == "hai-hands"
+    assert result["result"]["serverInfo"]["name"] == "pronis-hands"
     assert "tools" in result["result"]["capabilities"]
 
 

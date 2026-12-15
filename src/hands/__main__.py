@@ -9,9 +9,9 @@ import sys
 from collections.abc import Mapping
 from typing import IO
 
-from hai_hands.server import PARSE_ERROR, Backend, HandsServer, _error
-from hai_hands.wayland import WaylandBackend
-from hai_hands.x11 import X11Backend
+from hands.server import PARSE_ERROR, Backend, HandsServer, _error
+from hands.wayland import WaylandBackend
+from hands.x11 import X11Backend
 
 BACKENDS = ("x11", "wayland")
 
@@ -41,11 +41,11 @@ def _write(stdout: IO[str], payload: dict) -> None:
 
 
 def session_backend(env: Mapping[str, str], override: str | None = None) -> str:
-    """Which backend to drive: the override (flag, then HAI_HANDS_BACKEND), else the session.
+    """Which backend to drive: the override (flag, then PRONIS_HANDS_BACKEND), else the session.
 
     X11 stays the default when nothing says Wayland.
     """
-    name = override or env.get("HAI_HANDS_BACKEND")
+    name = override or env.get("PRONIS_HANDS_BACKEND")
     if name:
         if name not in BACKENDS:
             raise ValueError(f"backend must be one of {BACKENDS}, not {name!r}")
@@ -57,7 +57,7 @@ def session_backend(env: Mapping[str, str], override: str | None = None) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="hai-hands", description=__doc__)
+    parser = argparse.ArgumentParser(prog="pronis-hands", description=__doc__)
     parser.add_argument(
         "--display",
         default=None,
@@ -67,12 +67,12 @@ def main(argv: list[str] | None = None) -> int:
         "--backend",
         choices=BACKENDS,
         default=None,
-        help="display backend (default: $HAI_HANDS_BACKEND, else the session type)",
+        help="display backend (default: $PRONIS_HANDS_BACKEND, else the session type)",
     )
     args = parser.parse_args(argv)
     override = args.backend or ("x11" if args.display else None)
     # This is the one process meant to drive the desktop; see x11.require_live.
-    os.environ["HAI_HANDS_LIVE"] = "1"
+    os.environ["PRONIS_HANDS_LIVE"] = "1"
     backend: Backend
     if session_backend(os.environ, override) == "wayland":
         backend = WaylandBackend()

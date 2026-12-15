@@ -15,9 +15,9 @@ import time
 
 import pytest
 
-from hai_hands import a11y
-from hai_hands.server import HandsServer
-from hai_hands.x11 import X11Backend
+from hands import a11y
+from hands.server import HandsServer
+from hands.x11 import X11Backend
 
 WIDTH, HEIGHT = 1024, 768
 PAD_CLASS = "HaiHandsPad"  # not a blocked class; the same window starts out as XTerm
@@ -177,9 +177,9 @@ def test_a_blocked_class_gets_nothing_and_an_allowed_one_gets_the_keys(server, d
 
     # Same window, allowed class: the keystrokes reach it for real.
     _relabel(display, window, PAD_CLASS)
-    typing = server.call_tool("key_type", {"text": "hai hands\n", "window": window})
+    typing = server.call_tool("key_type", {"text": "typed hands\n", "window": window})
     assert typing["isError"] is False, typing
-    assert "hai hands" in _wait_for(typed, "hai hands")
+    assert "typed hands" in _wait_for(typed, "typed hands")
 
 
 def test_window_list_reports_the_class_and_the_refusal(server, pad):

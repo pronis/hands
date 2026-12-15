@@ -21,9 +21,9 @@ import time
 import pytest
 from test_x11_xvfb import _display_env, display  # noqa: F401 - reused fixture
 
-from hai_hands import a11y
-from hai_hands.server import HandsServer
-from hai_hands.x11 import X11Backend
+from hands import a11y
+from hands.server import HandsServer
+from hands.x11 import X11Backend
 
 GTK_APP = """
 import sys
@@ -51,7 +51,7 @@ Gtk.main()
 def dbus_session(tmp_path_factory):
     if shutil.which("dbus-run-session") is None:
         pytest.skip("dbus-run-session is not installed")
-    addr_file = tmp_path_factory.mktemp("hai-hands-a11y") / "bus.addr"
+    addr_file = tmp_path_factory.mktemp("pronis-hands-a11y") / "bus.addr"
     proc = subprocess.Popen(
         [
             "dbus-run-session",
@@ -248,5 +248,5 @@ def test_key_type_reaches_a_focused_ordinary_entry(
     _wait_for_tree_with(dbus_session, "plain-field")
     backend = X11Backend(display=display)
     server = HandsServer(backend, accessible_tree=lambda: _live_tree(dbus_session))
-    result = server.call_tool("key_type", {"text": "hai", "window": gtk_app_plain_focused})
+    result = server.call_tool("key_type", {"text": "abc", "window": gtk_app_plain_focused})
     assert result["isError"] is False, result

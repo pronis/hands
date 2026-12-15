@@ -13,8 +13,8 @@ import time
 
 import pytest
 
-from hai_hands import uinput
-from hai_hands.wayland import WaylandBackend
+from hands import uinput
+from hands.wayland import WaylandBackend
 
 EVIOCGRAB = 0x40044590
 _EVENT = struct.Struct("llHHi")

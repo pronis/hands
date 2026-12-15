@@ -13,7 +13,7 @@ import pathlib
 import pytest
 from Xlib import error as xlib_error
 
-from hai_hands.x11 import BackendError, X11Backend, xlib_display
+from hands.x11 import BackendError, X11Backend, xlib_display
 
 
 class FakeXConnection:

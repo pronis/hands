@@ -12,7 +12,7 @@ wheels = [
 ]
 
 [[package]]
-name = "hai-hands"
+name = "hands"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
